@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Login - BIPARD Daily Inspection System{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="glass-panel login-card">
+        <div class="login-header">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="BIPARD Logo" class="login-logo" onerror="this.style.display='none'">
+            <h2>BIPARD Inspection</h2>
+            <p>Enter your credentials to access the portal</p>
+        </div>
+        
+        <form action="{{ url_for('login') }}" method="POST" autocomplete="off">
+            <div class="form-group">
+                <label for="username">Username ID</label>
+                <input type="text" id="username" name="username" placeholder="e.g. inspector1 or admin" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 12px; height: 46px;">
+                Secure Login
+            </button>
+        </form>
+        
+        <div style="margin-top: 24px; padding: 12px 16px; border-radius: 8px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.1); font-size: 0.8rem; line-height: 1.4;">
+            <strong style="color: var(--color-primary); display: block; margin-bottom: 4px;">See Accounts Info:</strong>
+            <ul style="list-style-type: none; color: var(--text-secondary);">
+                <li><strong>Developer:</strong> KSV / BIPARD</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

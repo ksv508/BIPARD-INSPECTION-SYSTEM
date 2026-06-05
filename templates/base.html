@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BIPARD Inspection System{% endblock %}</title>
+    <meta name="description" content="Official BIPARD daily inspection logging, status management, and dashboard reporting portal.">
+    <!-- Main Custom CSS stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo-section">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="BIPARD Logo" class="site-logo" onerror="this.style.display='none'">
+                <div>
+                    <span class="logo-text">BIPARD GAYA</span>
+                    <span class="logo-badge">Daily Portal</span>
+                </div>
+            </div>
+            
+            {% if session.get('user') %}
+            <div class="user-controls">
+                <span class="user-name">Welcome, <strong>{{ session['user']['fullname'] }}</strong> ({{ session['user']['role'] | capitalize }})</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        <!-- Flash messages system -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" id="alert-box">
+                        <span>{{ message }}</span>
+                        <button onclick="document.getElementById('alert-box').style.display='none'" style="background:transparent; border:none; color:inherit; font-weight:bold; cursor:pointer; font-size:1.1rem;">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Bihar Institute of Public Administration & Rural Development (BIPARD). All rights reserved.</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

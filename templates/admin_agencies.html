@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Agency Management - BIPARD{% endblock %}
+
+{% block admin_content %}
+<div class="section-title-bar" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+    <h2 class="section-heading" style="font-size: 1.35rem; margin: 0;">Agency Management</h2>
+    <div style="font-size: 0.9rem; color: var(--text-secondary);">Create and remove agencies, then assign inspectors to them.</div>
+</div>
+
+<div class="glass-panel" style="margin-bottom: 24px;">
+    <form action="{{ url_for('admin_add_agency') }}" method="POST" autocomplete="off">
+        <div class="form-row" style="align-items: flex-end; gap: 14px;">
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="agency_name">New Agency Name *</label>
+                <input type="text" id="agency_name" name="agency_name" placeholder="e.g. Gaya Electronics Services" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 28px;">Add Agency</button>
+        </div>
+    </form>
+</div>
+
+<div class="glass-panel">
+    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Configured Agencies</h3>
+    {% if agencies %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 60px; text-align: center;">#</th>
+                    <th>Agency Name</th>
+                    <th style="width: 160px; text-align: center;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for agency in agencies %}
+                <tr>
+                    <td style="text-align: center; font-weight: 600;">{{ loop.index }}</td>
+                    <td>{{ agency.name }}</td>
+                    <td style="text-align: center;">
+                        <form action="{{ url_for('admin_delete_agency', id=agency.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this agency? Inspectors using it may be orphaned.');">
+                            <button type="submit" class="btn btn-danger btn-sm" style="padding: 5px 12px; font-size: 0.82rem;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding: 24px 0; color: var(--text-muted); text-align: center;">No agencies configured yet. Add one above to assign inspectors.</div>
+    {% endif %}
+</div>
+{% endblock %}

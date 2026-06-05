@@ -1,0 +1,38 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Account Settings - BIPARD{% endblock %}
+
+{% block admin_content %}
+<div class="section-title-bar" style="margin-bottom: 20px;">
+    <h2 class="section-heading" style="font-size: 1.35rem;">Admin Account Settings</h2>
+    <div style="font-size: 0.9rem; color: var(--text-secondary);">Update your display name and password from a dedicated profile page.</div>
+</div>
+
+<div class="manage-grid" style="grid-template-columns: 1fr; gap: 20px;">
+    <div class="glass-panel" style="padding: 24px;">
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 18px;">Profile Information</h3>
+        <form action="{{ url_for('admin_update_account') }}" method="POST" autocomplete="off">
+            <div class="form-group">
+                <label for="admin_username">Admin Login ID</label>
+                <input type="text" id="admin_username" value="{{ admin_user.username }}" readonly style="background: rgba(255,255,255,0.04); color: var(--text-secondary); cursor: not-allowed;">
+            </div>
+            <div class="form-group">
+                <label for="admin_fullname">Display Name *</label>
+                <input type="text" id="admin_fullname" name="fullname" value="{{ admin_user.fullname }}" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 42px;">Update Profile</button>
+        </form>
+    </div>
+
+    <div class="glass-panel" style="padding: 24px;">
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 18px;">Change Password</h3>
+        <form action="{{ url_for('admin_change_admin_password') }}" method="POST" autocomplete="off">
+            <div class="form-group">
+                <label for="admin_new_password">New Password *</label>
+                <input type="password" id="admin_new_password" name="admin_new_password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-warning" style="width: 100%; height: 42px;">Update Password</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

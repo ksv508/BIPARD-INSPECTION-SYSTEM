@@ -1,0 +1,179 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Inspection Detail - BIPARD{% endblock %}
+
+{% block admin_content %}
+<div class="section-title-bar">
+    <div style="display: flex; align-items: center; gap: 16px;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem; display: flex; align-items: center; gap: 4px;">
+            <svg style="width:16px; height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Back to Dashboard
+        </a>
+        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px; flex-wrap: wrap;">
+            <h1 class="section-heading" style="margin-bottom: 0;">Inspection Detailed Sheet</h1>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+                <a href="{{ url_for('admin_inspection_download', inspection_id=inspection.id) }}" class="btn btn-success btn-sm" style="padding: 6px 14px; font-size: 0.85rem;">Download</a>
+                <a href="{{ url_for('admin_inspection_print', inspection_id=inspection.id) }}" target="_blank" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.85rem;">Print</a>
+            </div>
+        </div>
+    </div>
+    <div>
+        {% if inspection.status == 'Active' %}
+            <span class="badge badge-active" style="padding: 6px 14px; font-size: 0.9rem;">Active Ticket</span>
+        {% else %}
+            <span class="badge badge-closed" style="padding: 6px 14px; font-size: 0.9rem;">Closed Ticket</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Metadata Grid -->
+<div class="detail-meta-grid">
+    <div class="meta-item">
+        <div class="meta-label">Inspection Date</div>
+        <div class="meta-value">{{ inspection.date }}</div>
+    </div>
+    
+    <div class="meta-item">
+        <div class="meta-label">Building / Location</div>
+        <div class="meta-value">{{ inspection.building_location }}</div>
+    </div>
+    
+    <div class="meta-item">
+        <div class="meta-label">Classroom / Hall</div>
+        <div class="meta-value">{{ inspection.classroom_hall }}</div>
+    </div>
+    
+    <div class="meta-item">
+        <div class="meta-label">Time & Inspector</div>
+        <div class="meta-value">{{ inspection.inspection_time }} | {{ inspection.inspector_name }}</div>
+    </div>
+    
+    <div class="meta-item">
+        <div class="meta-label">Maintenance Agency</div>
+        <div class="meta-value">{{ inspection.agency_name }}</div>
+    </div>
+</div>
+
+<!-- Section 1: Electronics Equipment Table -->
+<div class="glass-panel" style="margin-bottom: 30px;">
+    <h3 class="form-section-title" style="margin-top: 0;">
+        Electronics Equipment Log
+    </h3>
+    
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 60px; text-align: center;">Sl. No.</th>
+                    <th>Equipment Name</th>
+                    <th style="width: 140px; text-align: center;">Available Qty</th>
+                    <th style="width: 140px; text-align: center;">Working Qty</th>
+                    <th style="width: 140px; text-align: center;">Non-Working Qty</th>
+                    <th>Remarks / Issues</th>
+                    <th>Corrective Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for eq in inspection.equipment %}
+                <!-- Highlight row if there's a non-working equipment -->
+                <tr {% if eq.non_working_qty > 0 %}style="background: rgba(239, 68, 68, 0.05); border-left: 3px solid var(--color-danger);"{% endif %}>
+                    <td style="text-align: center; font-weight: 600; color: var(--text-secondary);">{{ loop.index }}</td>
+                    <td><strong style="color: var(--text-primary);">{{ eq.equipment_name }}</strong></td>
+                    <td style="text-align: center;">{{ eq.available_qty }}</td>
+                    <td style="text-align: center;">{{ eq.working_qty }}</td>
+                    <td style="text-align: center; font-weight: 700; color: {% if eq.non_working_qty > 0 %}var(--color-danger){% else %}var(--text-secondary){% endif %};">
+                        {{ eq.non_working_qty }}
+                    </td>
+                    <td>{{ eq.remarks or '-' }}</td>
+                    <td style="color: {% if eq.non_working_qty > 0 %}var(--color-warning){% else %}inherit{% endif %}; font-weight: 500;">
+                        {{ eq.corrective_action or '-' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Section 2: Video Conference Checklist -->
+<div class="glass-panel" style="margin-bottom: 30px;">
+    <h3 class="form-section-title" style="margin-top: 0;">
+        Video Conference Checklist
+    </h3>
+    
+    <div class="table-responsive" style="max-width: 850px;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 60px; text-align: center;">Sl. No.</th>
+                    <th>Description</th>
+                    <th style="width: 140px; text-align: center;">Status (Yes/No)</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vc in inspection.vc_checklist %}
+                <!-- Highlight row if status is 'No' -->
+                <tr {% if vc.status == 'No' %}style="background: rgba(239, 68, 68, 0.05); border-left: 3px solid var(--color-danger);"{% endif %}>
+                    <td style="text-align: center; font-weight: 600; color: var(--text-secondary);">{{ loop.index }}</td>
+                    <td><strong style="color: var(--text-primary);">{{ vc.description }}</strong></td>
+                    <td style="text-align: center;">
+                        {% if vc.status == 'Yes' %}
+                            <span class="badge badge-closed" style="padding: 2px 10px; font-size: 0.75rem;">Yes</span>
+                        {% else %}
+                            <span class="badge badge-active" style="background: var(--color-danger-bg); color: var(--color-danger); border-color: rgba(239,68,68,0.2); padding: 2px 12px; font-size: 0.75rem;">No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ vc.remarks or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Administrative Action & Reply Panel -->
+<div class="glass-panel admin-action-box {% if inspection.status == 'Closed' %}closed{% endif %}">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: {% if inspection.status == 'Closed' %}var(--color-success){% else %}var(--color-primary){% endif %};">
+        {% if inspection.status == 'Closed' %}
+            Administrative Reply Log (Ticket Closed)
+        {% else %}
+            Admin Reply & Closure Action Panel
+        {% endif %}
+    </h3>
+    
+    <form action="{{ url_for('admin_action', inspection_id=inspection.id) }}" method="POST">
+        <div class="form-group">
+            <label for="admin_reply">Corrective Action Comments / Reply *</label>
+            <textarea id="admin_reply" name="admin_reply" rows="4" placeholder="Describe the resolution actions, tasks dispatched to vendors, or comments..." required>{{ inspection.admin_reply or '' }}</textarea>
+        </div>
+        
+        <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group" style="max-width: 280px; margin-bottom: 0;">
+                <label for="status">Ticket Status Selection</label>
+                <select id="status" name="status">
+                    <option value="Active" {% if inspection.status == 'Active' %}selected{% endif %}>Active (Keep Ticket Open)</option>
+                    <option value="Closed" {% if inspection.status == 'Closed' %}selected{% endif %}>Closed (Resolve & Archive)</option>
+                </select>
+            </div>
+            
+            <div style="display: flex; align-items: flex-end; justify-content: flex-end; flex: 1;">
+                <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 30px;">
+                    Update Ticket Action
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if print_mode %}
+{% block scripts %}
+<script>
+    window.addEventListener('DOMContentLoaded', function() {
+        window.print();
+    });
+</script>
+{% endblock %}
+{% endif %}
+
+{% endblock %}

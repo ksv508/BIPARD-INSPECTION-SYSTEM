@@ -1,0 +1,130 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Inspection Reports Listing - BIPARD{% endblock %}
+
+{% block admin_content %}
+<div class="section-title-bar" style="margin-bottom: 20px;">
+    <h2 class="section-heading" style="font-size: 1.35rem;">Daily Inspection Reports Search</h2>
+</div>
+
+<!-- Search & Filtering Section -->
+<div class="glass-panel" style="margin-bottom: 24px;">
+    <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 16px;">Reports Search Panel</h3>
+    <form action="{{ url_for('admin_reports') }}" method="GET" id="filter-form">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="date_from">Date From</label>
+                <input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}">
+            </div>
+            
+            <div class="filter-group">
+                <label for="date_to">Date To</label>
+                <input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}">
+            </div>
+            
+            <div class="filter-group">
+                <label for="inspector_name">Inspector Name</label>
+                <select id="inspector_name" name="inspector_name">
+                    <option value="">-- All Inspectors --</option>
+                    {% for name in inspectors_list %}
+                    <option value="{{ name }}" {% if filters.inspector_name == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <button type="submit" class="btn btn-primary" style="height: 42px; padding: 0 24px;">
+                    Apply Filters
+                </button>
+                
+                <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary" style="height: 42px; display: flex; align-items: center;">
+                    Reset
+                </a>
+                
+                <button type="button" onclick="exportData()" class="btn btn-success" style="height: 42px; padding: 0 20px;">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Download Excel/CSV
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Inspections List Panel -->
+<div class="glass-panel">
+    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Inspections Listing</h3>
+    
+    {% if inspections %}
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Building / Location</th>
+                    <th>Classroom / Hall</th>
+                    <th>Inspector Name</th>
+                    <th>Agency Name</th>
+                    <th style="text-align: center;">Ticket Status</th>
+                    <th style="width: 220px; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inspection in inspections %}
+                <tr>
+                    <td style="font-weight: 600;">{{ inspection.date }}</td>
+                    <td>{{ inspection.building_location }}</td>
+                    <td>{{ inspection.classroom_hall }}</td>
+                    <td>{{ inspection.inspector_name }}</td>
+                    <td>{{ inspection.agency_name }}</td>
+                    <td style="text-align: center;">
+                        {% if inspection.status == 'Active' %}
+                            <span class="badge badge-active">Active</span>
+                        {% else %}
+                            <span class="badge badge-closed">Closed</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
+                        <a href="{{ url_for('admin_inspection_detail', inspection_id=inspection.id) }}" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 0.75rem; font-weight:500;">
+                            View
+                        </a>
+                        <a href="{{ url_for('admin_inspection_download', inspection_id=inspection.id) }}" class="btn btn-success btn-sm" style="padding: 4px 10px; font-size: 0.75rem; font-weight:500;">
+                            Download
+                        </a>
+                        <a href="{{ url_for('admin_inspection_print', inspection_id=inspection.id) }}" target="_blank" class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 0.75rem; font-weight:500;">
+                            Print
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+        <svg style="width: 48px; height: 48px; margin: 0 auto 12px auto; display: block; opacity: 0.5;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        No inspection records found.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function exportData() {
+        const dateFrom = document.getElementById('date_from').value;
+        const dateTo = document.getElementById('date_to').value;
+        const inspectorName = document.getElementById('inspector_name').value;
+        
+        let url = `{{ url_for('export_csv') }}?`;
+        if (dateFrom) url += `date_from=${dateFrom}&`;
+        if (dateTo) url += `date_to=${dateTo}&`;
+        if (inspectorName) url += `inspector_name=${encodeURIComponent(inspectorName)}&`;
+        
+        window.location.href = url;
+    }
+</script>
+{% endblock %}

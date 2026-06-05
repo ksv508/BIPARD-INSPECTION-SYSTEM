@@ -1,0 +1,103 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Preconfigured Locations - BIPARD{% endblock %}
+
+{% block admin_content %}
+<div class="section-title-bar" style="margin-bottom: 20px;">
+    <h2 class="section-heading" style="font-size: 1.35rem;">Classrooms & Buildings Management</h2>
+</div>
+
+<div class="manage-grid">
+    <!-- Left Column: Buildings Management -->
+    <div class="glass-panel" style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-primary);">Add New Building / Block</h3>
+        
+        <form action="{{ url_for('admin_add_building') }}" method="POST">
+            <div class="form-group">
+                <label for="building_name">Building Name *</label>
+                <input type="text" id="building_name" name="building_name" placeholder="e.g. Administrative Block A" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 38px; padding: 0 16px; font-size: 0.85rem;">
+                Save Building
+            </button>
+        </form>
+        
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 8px 0;">
+        
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Existing Buildings ({{ buildings | length }})</h3>
+        
+        <div style="flex: 1; overflow-y: auto; max-height: 380px; padding-right: 4px;">
+            {% if buildings %}
+                {% for b in buildings %}
+                <div class="settings-list-item">
+                    <span style="font-weight: 600;">{{ b.name }}</span>
+                    <form action="{{ url_for('admin_delete_building', id=b.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('WARNING: Deleting this building will automatically remove all associated classrooms/rooms. Do you want to proceed?');">
+                        <button type="submit" class="btn-remove">
+                            <svg style="width:14px; height:14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            Remove
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+                <span style="color: var(--text-muted); font-size: 0.85rem;">No buildings configured.</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Classrooms Management -->
+    <div class="glass-panel" style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-primary);">Add Classroom / Hall</h3>
+        
+        <form action="{{ url_for('admin_add_classroom') }}" method="POST">
+            <div class="form-group">
+                <label for="link_building_id">Select Building/Block *</label>
+                <select id="link_building_id" name="building_id" required>
+                    <option value="">-- Choose Building --</option>
+                    {% for b in buildings %}
+                    <option value="{{ b.id }}">{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="classroom_name">Classroom / Room / Hall Name *</label>
+                <input type="text" id="classroom_name" name="classroom_name" placeholder="e.g. Lecture Hall 101 or Room 2" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 38px; padding: 0 16px; font-size: 0.85rem;">
+                Save Room
+            </button>
+        </form>
+        
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 8px 0;">
+        
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Configured Classrooms ({{ classrooms | length }})</h3>
+        
+        <div style="flex: 1; overflow-y: auto; max-height: 380px; padding-right: 4px;">
+            {% if classrooms %}
+                {% set current_building = namespace(name='') %}
+                {% for c in classrooms %}
+                    {% if c.building_name != current_building.name %}
+                        {% set current_building.name = c.building_name %}
+                        <div class="group-header">{{ current_building.name }}</div>
+                    {% endif %}
+                    
+                    <div class="settings-list-item">
+                        <span>{{ c.name }}</span>
+                        <form action="{{ url_for('admin_delete_classroom', id=c.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Remove classroom {{ c.name }}?');">
+                            <button type="submit" class="btn-remove">
+                                <svg style="width:14px; height:14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                Remove
+                            </button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <span style="color: var(--text-muted); font-size: 0.85rem;">No classrooms configured. Select building and create.</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

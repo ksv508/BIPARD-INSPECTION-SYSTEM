@@ -1,0 +1,83 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Inspector Accounts - BIPARD{% endblock %}
+
+{% block admin_content %}
+<div class="section-title-bar" style="margin-bottom: 20px;">
+    <h2 class="section-heading" style="font-size: 1.35rem;">Inspector User Accounts</h2>
+</div>
+
+<div class="manage-grid">
+    <!-- Left Column: Add Inspector Form -->
+    <div class="glass-panel" style="height: fit-content;">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-primary); margin-bottom: 16px;">Create Inspector User</h3>
+        
+        <form action="{{ url_for('admin_add_inspector') }}" method="POST" autocomplete="off">
+            <div class="form-group">
+                <label for="new_username">Inspector Login ID / Username *</label>
+                <input type="text" id="new_username" name="username" placeholder="e.g. gaya_inspector3" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="new_fullname">Full Name *</label>
+                <input type="text" id="new_fullname" name="fullname" placeholder="e.g. Ramesh Kumar" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="new_password">Account Password *</label>
+                <input type="password" id="new_password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+                <label for="new_agency">Agency *</label>
+                <select id="new_agency" name="agency_id" required>
+                    <option value="">-- Choose Agency --</option>
+                    {% for agency in agencies %}
+                    <option value="{{ agency.id }}">{{ agency.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 38px; padding: 0 16px; font-size: 0.85rem; margin-top: 12px;">
+                Create Inspector Under Agency
+            </button>
+        </form>
+
+        <div style="margin-top: 16px; font-size: 0.85rem; color: var(--text-muted);">
+            Manage admin account details from <a href="{{ url_for('admin_account') }}" style="color: var(--color-primary); font-weight: 600;">Account Settings</a>.
+        </div>
+    </div>
+
+    <!-- Right Column: Inspectors Directory List -->
+    <div class="glass-panel" style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 style="font-size: 1rem; font-weight: 600;">Active Inspectors List ({{ inspectors | length }})</h3>
+        
+        <div style="flex: 1; overflow-y: auto; max-height: 420px; padding-right: 4px;">
+            {% if inspectors %}
+                {% for inspector in inspectors %}
+                <div class="settings-list-item">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span style="font-weight: 600;">{{ inspector.fullname }}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">ID: @{{ inspector.username }}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Agency: {{ inspector.agency_name or 'None' }}</span>
+                    </div>
+                    
+                    <form action="{{ url_for('admin_delete_inspector', id=inspector.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete inspector account for {{ inspector.fullname }}? They will be locked out immediately.');">
+                        <button type="submit" class="btn-remove">
+                            <svg style="width:14px; height:14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            Delete
+                        </button>
+                    </form>
+                    <form action="{{ url_for('admin_change_inspector_password', id=inspector.id) }}" method="POST" style="display: inline; margin-left:8px;">
+                        <input type="password" name="new_password" placeholder="New password" required style="height:28px; font-size:0.85rem; padding:4px 8px;">
+                        <button type="submit" class="btn btn-secondary" style="height:28px; padding:0 8px; margin-left:6px; font-size:0.82rem;">Change</button>
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+                <span style="color: var(--text-muted); font-size: 0.85rem;">No inspectors found. Add above.</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
